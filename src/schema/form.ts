@@ -2,6 +2,8 @@ import {EnvelopeIcon} from '@sanity/icons/Envelope'
 import {LinkIcon} from '@sanity/icons/Link'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {FormFieldsInput} from '../builder/FormFieldsInput'
+import {createDestinationInput} from '../inputs/DestinationInput'
+import {SubmitIconInput} from '../inputs/SubmitIconInput'
 import {fieldName} from '../shared'
 
 /**
@@ -100,6 +102,8 @@ export const formType = ({pageTypes}: FormTypeOptions) =>
 	title: 'Form',
 	type: 'document',
 	icon: EnvelopeIcon,
+	// Label and icon are one control, so they share a row.
+	fieldsets: [{name: 'submit', title: 'Submit button', options: {columns: 2}}],
 	fields: [
 		defineField({
 			name: 'title',
@@ -152,26 +156,18 @@ export const formType = ({pageTypes}: FormTypeOptions) =>
 		}),
 		defineField({
 			name: 'submitLabel',
-			title: 'Submit button label',
+			title: 'Submit button',
 			type: 'string',
+			fieldset: 'submit',
 			initialValue: 'Submit',
 		}),
 		defineField({
 			name: 'submitIcon',
-			title: 'Submit button icon',
+			title: 'Icon',
 			type: 'string',
+			fieldset: 'submit',
 			description: 'Optional, shown after the label.',
-			options: {
-				list: [
-					{title: 'None', value: ''},
-					{title: 'Arrow →', value: 'arrowRight'},
-					{title: 'Paper plane', value: 'send'},
-					{title: 'Envelope', value: 'mail'},
-					{title: 'Checkmark', value: 'check'},
-					{title: 'Download', value: 'download'},
-					{title: 'External link', value: 'externalLink'},
-				],
-			},
+			components: {input: SubmitIconInput},
 		}),
 		defineField({
 			name: 'confirmation',
@@ -205,32 +201,36 @@ export const formType = ({pageTypes}: FormTypeOptions) =>
 					hidden: ({parent}) => (parent?.type ?? 'message') !== 'message',
 				}),
 				defineField({
-					name: 'page',
-					title: 'Page on this site',
-					type: 'reference',
-					to: pageTypes.map((type) => ({type})),
-					description: 'Follows the page if its address ever changes.',
+					name: 'destination',
+					title: 'Go to',
+					type: 'object',
+					description:
+						"Search this site's pages, or paste a web address. A page is stored as a reference, so it follows the page if its address changes.",
+					components: {input: createDestinationInput(pageTypes)},
 					hidden: ({parent}) => parent?.type !== 'redirect',
-				}),
-				defineField({
-					name: 'url',
-					title: '…or a web address',
-					type: 'url',
-					description: 'For somewhere else entirely. Ignored if a page is set.',
-					validation: (rule) =>
-						rule.uri({scheme: ['http', 'https'], allowRelative: true}),
-					hidden: ({parent}) => parent?.type !== 'redirect',
+					fields: [
+						defineField({
+							name: 'page',
+							title: 'Page',
+							type: 'reference',
+							to: pageTypes.map((type) => ({type})),
+						}),
+						defineField({
+							name: 'url',
+							title: 'Web address',
+							type: 'string',
+						}),
+					],
 				}),
 			],
 			validation: (rule) =>
 				rule.custom((value) => {
 					const confirmation = value as
-						| {type?: string; page?: unknown; url?: string}
+						| {type?: string; destination?: {page?: unknown; url?: string}}
 						| undefined
 					if (confirmation?.type !== 'redirect') return true
-					return confirmation.page || confirmation.url
-						? true
-						: 'Pick a page, or give a web address, to send the visitor to.'
+					const {page, url} = confirmation.destination ?? {}
+					return page || url ? true : 'Choose where to send the visitor.'
 				}),
 		}),
 		defineField({
