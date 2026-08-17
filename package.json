@@ -1,0 +1,90 @@
+{
+	"name": "sanity-plugin-advanced-forms",
+	"version": "1.0.0",
+	"description": "Advanced form builder for Sanity: a Gravity-Forms-style form document with a flexible field palette, a submissions inbox tool, and a framework-agnostic submission handler (Sanity storage + Mailgun notifications).",
+	"keywords": [
+		"sanity",
+		"sanity-plugin",
+		"forms",
+		"form-builder",
+		"mailgun"
+	],
+	"license": "MIT",
+	"author": "36creative",
+	"sideEffects": false,
+	"type": "module",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"source": "./src/index.ts",
+			"default": "./dist/index.js"
+		},
+		"./server": {
+			"source": "./src/server/index.ts",
+			"default": "./dist/server/index.js"
+		},
+		"./shared": {
+			"source": "./src/shared.ts",
+			"default": "./dist/shared.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"access": "public",
+		"exports": {
+			".": "./dist/index.js",
+			"./server": "./dist/server/index.js",
+			"./shared": "./dist/shared.js",
+			"./package.json": "./package.json"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "pkg-utils build --strict --check --clean",
+		"watch": "pkg-utils watch --strict",
+		"prepublishOnly": "npm run build"
+	},
+	"dependencies": {
+		"@dnd-kit/core": "^6.3.1",
+		"@dnd-kit/sortable": "^10.0.0",
+		"@dnd-kit/utilities": "^3.2.2",
+		"@sanity/client": "^7.25.0",
+		"@sanity/icons": "^5.2.1",
+		"@sanity/ui": "^4.0.1"
+	},
+	"devDependencies": {
+		"@sanity/browserslist-config": "^1.0.5",
+		"@sanity/pkg-utils": "^12.1.0",
+		"react": "^19.2.4",
+		"react-dom": "^19.2.4",
+		"sanity": "^6.9.2",
+		"styled-components": "^6.1.18",
+		"typescript": "6.x"
+	},
+	"peerDependencies": {
+		"react": "^18 || ^19",
+		"react-dom": "^18 || ^19",
+		"sanity": "^5 || ^6.0.0-0",
+		"styled-components": "^6.1"
+	},
+	"engines": {
+		"node": ">=20.19 <22 || >=22.12"
+	},
+	"sanityPlugin": {
+		"verifyPackage": {
+			"oxfmt": false,
+			"oxlint": false
+		}
+	},
+	"homepage": "https://github.com/yasingencnet/sanity-plugin-advanced-forms#readme",
+	"bugs": {
+		"url": "https://github.com/yasingencnet/sanity-plugin-advanced-forms/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/yasingencnet/sanity-plugin-advanced-forms.git"
+	},
+	"browserslist": "extends @sanity/browserslist-config"
+}
