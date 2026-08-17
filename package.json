@@ -1,6 +1,6 @@
 {
 	"name": "sanity-plugin-advanced-forms",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Advanced form builder for Sanity: a Gravity-Forms-style form document with a flexible field palette, a submissions inbox tool, and a framework-agnostic submission handler (Sanity storage + Mailgun notifications).",
 	"keywords": [
 		"sanity",
