@@ -112,6 +112,63 @@ paper plane, envelope, checkmark, download, external link). The plugin
 stores the name and your renderer draws it — `SUBMIT_ICONS` is exported
 from `/shared` so the two stay in step.
 
+## Client runtime
+
+The plugin ships no markup and no CSS — a form belongs in its host's own
+design language — but the behaviour between the click and the answer is not
+design, and a renderer that reimplements it drifts from the endpoint. Import
+the runtime and give it your class names:
+
+```ts
+import {initAdvancedForms} from 'sanity-plugin-advanced-forms/client'
+
+initAdvancedForms({
+  endpoint: '/api/form',                    // default
+  classNames: {error: 'my-error', submit: 'my-submit', field: 'my-field'},
+  messages: {pending: 'Sending…'},          // all copy is overridable
+})
+```
+
+It collects the payload, runs the conditional show/hide rules (the same ones
+the server re-evaluates), does the obvious client-side checks, POSTs, renders
+field errors, and follows the form's confirmation — message panel or redirect.
+
+### Markup contract
+
+Your HTML supplies these hooks; everything else is yours to style.
+
+| Hook | On | Purpose |
+| --- | --- | --- |
+| `data-advanced-form` | `<form>` | Marks a form for the runtime |
+| `data-form-id`, `data-form-title` | `<form>` | Identify the form document |
+| `data-confirm-type`, `data-confirm-target` | `<form>` | What success does |
+| `name="_honeypot"`, `name="_timestamp"` | inputs | Spam signals — see below |
+| `data-form-timestamp` | the timestamp input | Stamped at render |
+| `data-field="<name>"` | field wrapper | Where an error line is appended |
+| `data-conditions` | field wrapper | Serialised conditional rules |
+| `data-required`, `data-fieldtype` | input | Client-side checks |
+| `data-counter` | element in a field | Live `0/475` for capped textareas |
+| `data-form-error` | element | Form-level failure message |
+| `data-form-success` | sibling of the form | The confirmation panel |
+| `data-form-status` | element | Live region, for the pending state |
+
+### Pending state
+
+While the request is in flight the submit button is `disabled` (so a second
+click cannot post twice), carries `data-pending`, and is marked `aria-busy`;
+`[data-form-status]` is filled with the pending message and cleared after.
+Style the busy state however you like — the runtime only sets the attribute:
+
+```css
+.my-submit[data-pending] .my-submit-label { visibility: hidden; }
+.my-submit[data-pending] .my-spinner { display: block; }
+```
+
+Hiding the label rather than replacing it keeps the button the width it
+already had, so nothing moves under the cursor at the moment of the click.
+It is restored in a `finally`, so a rejected request leaves a form the
+visitor can correct and send again.
+
 ## Server route
 
 ```ts
